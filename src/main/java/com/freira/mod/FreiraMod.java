@@ -1,0 +1,66 @@
+package com.freira.mod;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+@Mod(FreiraMod.MODID)
+public class FreiraMod {
+    public static final String MODID = "freira";
+
+    public static final DeferredRegister<EntityType<?>> ENTIDADES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
+    public static final DeferredRegister<Item> ITENS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
+
+    public static final RegistryObject<EntityType<FreiraEntity>> FREIRA =
+            ENTIDADES.register("freira_profanada", () -> EntityType.Builder
+                    .of(FreiraEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(8)
+                    .build("freira_profanada"));
+
+    public static final RegistryObject<Item> OVO =
+            ITENS.register("freira_spawn_egg", () -> new ForgeSpawnEggItem(
+                    FREIRA, 0x0B0B0E, 0x8A0F14, new Item.Properties()));
+
+    public FreiraMod() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ENTIDADES.register(bus);
+        ITENS.register(bus);
+        bus.addListener(this::atributos);
+        bus.addListener(this::nascimento);
+        bus.addListener(this::abaCriativa);
+    }
+
+    private void atributos(EntityAttributeCreationEvent event) {
+        event.put(FREIRA.get(), FreiraEntity.criarAtributos().build());
+    }
+
+    private void nascimento(SpawnPlacementRegisterEvent event) {
+        event.register(FREIRA.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Monster::checkMonsterSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+    }
+
+    private void abaCriativa(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            event.accept(OVO.get());
+        }
+    }
+}
