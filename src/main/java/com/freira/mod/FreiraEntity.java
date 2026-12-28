@@ -169,7 +169,7 @@ public class FreiraEntity extends Monster {
 
     @Override
     public int getAmbientSoundInterval() {
-        return 100;
+        return 260; // rezas mais raras
     }
 
     @Override
@@ -196,12 +196,12 @@ public class FreiraEntity extends Monster {
             jogador.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 200, 0, false, false), this);
         }
         // sino ao longe
-        if (!estaPerseguindo() && tickCount % 200 == 0) {
+        if (!estaPerseguindo() && tickCount % 600 == 0) {
             jogador.playNotifySound(SonsFreira.SINO.get(), SoundSource.HOSTILE, 0.35F, 0.85F);
         }
         // sussurros
-        if (distancia < 20.0 && tickCount % 90 == 0) {
-            jogador.playNotifySound(SonsFreira.SUSSURRO.get(), SoundSource.HOSTILE, 0.8F, 1.0F);
+        if (distancia < 20.0 && tickCount % 220 == 0) {
+            jogador.playNotifySound(SonsFreira.SUSSURRO.get(), SoundSource.HOSTILE, 0.55F, 0.9F + random.nextFloat() * 0.2F);
         }
         // coração batendo, mais rápido na perseguição
         if (distancia < 12.0 && tickCount % (estaPerseguindo() ? 15 : 35) == 0) {
@@ -334,6 +334,8 @@ public class FreiraEntity extends Monster {
                 && jogador.hasLineOfSight(this);
     }
 
+    private int ultimoGrito = -1000;
+
     protected void perseguir(Player jogador) {
         aparicao = 0;
         if (ehPrincipal()) {
@@ -342,8 +344,12 @@ public class FreiraEntity extends Monster {
         this.entityData.set(PERSEGUINDO, true);
         setTarget(jogador);
         tempoSendoOlhada = 0;
-        playSound(SonsFreira.GRITO.get(), 1.5F, 1.0F);
-        playSound(SonsFreira.SINO.get(), 2.0F, 1.0F);
+        // evita repetir o grito toda vez que ela volta a perseguir
+        if (tickCount - ultimoGrito > 400) {
+            ultimoGrito = tickCount;
+            playSound(SonsFreira.GRITO.get(), 1.3F, 0.95F + random.nextFloat() * 0.1F);
+            playSound(SonsFreira.SINO.get(), 1.2F, 1.0F);
+        }
     }
 
     private void voltarARezar() {

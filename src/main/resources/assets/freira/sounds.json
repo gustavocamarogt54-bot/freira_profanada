@@ -2,25 +2,32 @@
   "sino": {
     "subtitle": "subtitles.freira.sino",
     "sounds": [
-      "freira:sino"
+      "freira:sino1",
+      "freira:sino2"
     ]
   },
   "grito": {
     "subtitle": "subtitles.freira.grito",
     "sounds": [
-      "freira:grito"
+      "freira:grito1",
+      "freira:grito2",
+      "freira:grito3"
     ]
   },
   "reza": {
     "subtitle": "subtitles.freira.reza",
     "sounds": [
-      "freira:reza"
+      "freira:reza1",
+      "freira:reza2",
+      "freira:reza3"
     ]
   },
   "sussurro": {
     "subtitle": "subtitles.freira.sussurro",
     "sounds": [
-      "freira:sussurro"
+      "freira:sussurro1",
+      "freira:sussurro2",
+      "freira:sussurro3"
     ]
   },
   "susto": {
