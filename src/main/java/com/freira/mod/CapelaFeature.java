@@ -50,6 +50,11 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
+        construir(mundo, base, sorte);
+        return true;
+    }
+
+    public void construir(WorldGenLevel mundo, BlockPos base, RandomSource sorte) {
         for (int x = -3; x <= 3; x++) {
             for (int z = -5; z <= 5; z++) {
                 // alicerce e piso
@@ -106,15 +111,6 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         Convento.construir(mundo, base, sorte);
-
-        // a dona da capela, rezando de frente para a cruz
-        FreiraEntity freira = FreiraMod.FREIRA.get().create(mundo.getLevel());
-        if (freira != null) {
-            freira.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 3.5, 0.0F, 0.0F);
-            freira.setPersistenceRequired();
-            mundo.addFreshEntity(freira);
-        }
-        return true;
     }
 
     private ItemStack diario() {

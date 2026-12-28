@@ -15,6 +15,8 @@ public class SonsFreira {
     public static final RegistryObject<SoundEvent> REZA = registrar("reza");
     public static final RegistryObject<SoundEvent> SUSSURRO = registrar("sussurro");
 
+    public static final RegistryObject<SoundEvent> SUSTO = registrar("susto");
+
     private static RegistryObject<SoundEvent> registrar(String nome) {
         return SONS.register(nome, () -> SoundEvent.createVariableRangeEvent(
                 new ResourceLocation(FreiraMod.MODID, nome)));

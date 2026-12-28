@@ -22,5 +22,10 @@
     "sounds": [
       "freira:sussurro"
     ]
+  },
+  "susto": {
+    "sounds": [
+      "freira:susto"
+    ]
   }
 }

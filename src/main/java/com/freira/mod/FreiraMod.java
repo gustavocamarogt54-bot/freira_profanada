@@ -2,7 +2,6 @@ package com.freira.mod;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -114,10 +113,7 @@ public class FreiraMod {
     private void nascimento(SpawnPlacementRegisterEvent event) {
         event.register(FREIRA.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (tipo, mundo, motivo, pos, sorte) ->
-                        (motivo != MobSpawnType.NATURAL
-                                || sorte.nextInt(100) < Ajustes.CHANCE_NASCER.get())
-                        && Monster.checkMonsterSpawnRules(tipo, mundo, motivo, pos, sorte),
+                Monster::checkMonsterSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 

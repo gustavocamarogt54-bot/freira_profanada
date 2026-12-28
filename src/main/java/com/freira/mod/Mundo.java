@@ -1,0 +1,175 @@
+package com.freira.mod;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Capela inicial, mapa e aparicoes aleatorias. */
+@Mod.EventBusSubscriber(modid = FreiraMod.MODID)
+public class Mundo {
+
+    /** Guarda no mundo onde a capela inicial foi construida. */
+    public static class Dados extends SavedData {
+        BlockPos capela;
+
+        static Dados carregar(CompoundTag tag) {
+            Dados dados = new Dados();
+            if (tag.contains("x")) {
+                dados.capela = new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
+            }
+            return dados;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag) {
+            if (capela != null) {
+                tag.putInt("x", capela.getX());
+                tag.putInt("y", capela.getY());
+                tag.putInt("z", capela.getZ());
+            }
+            return tag;
+        }
+    }
+
+    @SubscribeEvent
+    public static void aoEntrar(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer jogador) || !Ajustes.CAPELA_INICIAL.get()) {
+            return;
+        }
+        ServerLevel mundo = jogador.server.overworld();
+        Dados dados = mundo.getDataStorage().computeIfAbsent(Dados::carregar, Dados::new, "freira_capela");
+        if (dados.capela == null) {
+            dados.capela = escolherLugar(mundo);
+            ((CapelaFeature) FreiraMod.CAPELA.get()).construir(mundo, dados.capela, mundo.getRandom());
+            dados.setDirty();
+        }
+
+        CompoundTag raiz = jogador.getPersistentData();
+        CompoundTag salvo = raiz.getCompound(Player.PERSISTED_NBT_TAG);
+        if (!salvo.getBoolean("freira_mapa")) {
+            BlockPos c = dados.capela;
+            ItemStack mapa = MapItem.create(mundo, c.getX(), c.getZ(), (byte) 2, true, true);
+            MapItem.renderBiomePreviewMap(mundo, mapa);
+            MapItemSavedData.addTargetDecoration(mapa, c, "capela", MapDecoration.Type.RED_X);
+            mapa.setHoverName(Component.translatable("freira.mapa"));
+            if (!jogador.getInventory().add(mapa)) {
+                jogador.drop(mapa, false);
+            }
+            salvo.putBoolean("freira_mapa", true);
+            raiz.put(Player.PERSISTED_NBT_TAG, salvo);
+        }
+    }
+
+    // Procura um lugar plano e seco entre 80 e 180 blocos do nascimento
+    private static BlockPos escolherLugar(ServerLevel mundo) {
+        BlockPos inicio = mundo.getSharedSpawnPos();
+        RandomSource sorte = mundo.getRandom();
+        BlockPos reserva = null;
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
+            double angulo = sorte.nextDouble() * Math.PI * 2;
+            int distancia = 80 + sorte.nextInt(101);
+            int x = inicio.getX() + (int) (Math.cos(angulo) * distancia);
+            int z = inicio.getZ() + (int) (Math.sin(angulo) * distancia);
+            int y = altura(mundo, x, z);
+            boolean seco = mundo.getFluidState(new BlockPos(x, y - 1, z)).isEmpty();
+            if (reserva == null || seco) {
+                reserva = new BlockPos(x, y, z);
+            }
+            boolean plano = seco;
+            for (int dx = -3; dx <= 3 && plano; dx += 3) {
+                for (int dz = -5; dz <= 5 && plano; dz += 5) {
+                    int h = altura(mundo, x + dx, z + dz);
+                    plano = Math.abs(h - y) <= 2
+                            && mundo.getFluidState(new BlockPos(x + dx, h - 1, z + dz)).isEmpty();
+                }
+            }
+            if (plano) {
+                return new BlockPos(x, y, z);
+            }
+        }
+        return reserva;
+    }
+
+    private static int altura(ServerLevel mundo, int x, int z) {
+        mundo.getChunk(x >> 4, z >> 4); // garante que o terreno existe
+        return mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+    }
+
+    @SubscribeEvent
+    public static void aoPassarTempo(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer jogador)
+                || jogador.tickCount % 20 != 0) {
+            return;
+        }
+        ServerLevel mundo = jogador.serverLevel();
+        if (mundo.dimension() != Level.OVERWORLD || mundo.getDifficulty() == Difficulty.PEACEFUL
+                || jogador.isCreative() || jogador.isSpectator()) {
+            return;
+        }
+        RandomSource sorte = jogador.getRandom();
+        double intervalo = Ajustes.INTERVALO_APARICAO.get() * 1200;
+        long agora = mundo.getGameTime();
+        CompoundTag dados = jogador.getPersistentData();
+        long proxima = dados.getLong("freira_proxima");
+        if (proxima == 0 || proxima - agora > intervalo * 2) {
+            dados.putLong("freira_proxima", agora + (long) (intervalo * (0.5 + sorte.nextDouble())));
+            return;
+        }
+        if (agora < proxima) {
+            return;
+        }
+        boolean jaExiste = !mundo.getEntitiesOfClass(FreiraEntity.class,
+                new AABB(jogador.blockPosition()).inflate(64.0),
+                f -> !(f instanceof IrmaEntity)).isEmpty();
+        // de dia ela aparece bem menos
+        if (!jaExiste && (!mundo.isDay() || sorte.nextInt(3) == 0) && aparecer(mundo, jogador)) {
+            dados.putLong("freira_proxima", agora + (long) (intervalo * (0.5 + sorte.nextDouble())));
+        }
+    }
+
+    // Coloca a freira a 20-30 blocos, dentro do campo de visao
+    private static boolean aparecer(ServerLevel mundo, ServerPlayer jogador) {
+        RandomSource sorte = jogador.getRandom();
+        FreiraEntity freira = FreiraMod.FREIRA.get().create(mundo);
+        if (freira == null) {
+            return false;
+        }
+        for (int tentativa = 0; tentativa < 16; tentativa++) {
+            double angulo = Math.toRadians(jogador.getYRot() + 90 + sorte.nextInt(121) - 60);
+            double distancia = 20 + sorte.nextInt(11);
+            int x = (int) Math.floor(jogador.getX() + Math.cos(angulo) * distancia);
+            int z = (int) Math.floor(jogador.getZ() + Math.sin(angulo) * distancia);
+            for (int y = jogador.getBlockY() + 8; y >= jogador.getBlockY() - 8; y--) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (!mundo.hasChunkAt(pos) || !mundo.getBlockState(pos.below()).isSolid()) {
+                    continue;
+                }
+                freira.moveTo(x + 0.5, y, z + 0.5, 0.0F, 0.0F);
+                if (mundo.noCollision(freira) && !mundo.containsAnyLiquid(freira.getBoundingBox())
+                        && jogador.hasLineOfSight(freira)) {
+                    freira.comecarAparicao();
+                    mundo.addFreshEntity(freira);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}

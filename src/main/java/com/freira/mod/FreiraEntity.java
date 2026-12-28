@@ -1,6 +1,9 @@
 package com.freira.mod;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -40,6 +43,7 @@ public class FreiraEntity extends Monster {
 
     private int tempoSendoOlhada = 0;
     private int esperaSumir = 0;
+    private int aparicao = 0;
 
     public FreiraEntity(EntityType<? extends Monster> tipo, Level level) {
         super(tipo, level);
@@ -80,6 +84,11 @@ public class FreiraEntity extends Monster {
         super.customServerAiStep();
         if (ehPrincipal()) {
             criarClima();
+        }
+
+        if (aparicao > 0) {
+            observar();
+            return;
         }
 
         if (esperaSumir > 0) {
@@ -201,6 +210,55 @@ public class FreiraEntity extends Monster {
         }
     }
 
+    // Aparicao: observa de longe e some. As vezes, ataca.
+    public void comecarAparicao() {
+        aparicao = 800;
+    }
+
+    private void observar() {
+        getNavigation().stop();
+        Player jogador = level().getNearestPlayer(getX(), getY(), getZ(),
+                64.0, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+        aparicao--;
+        if (jogador == null || aparicao <= 0) {
+            desaparecer();
+            return;
+        }
+        getLookControl().setLookAt(jogador, 30.0F, 30.0F);
+        setYRot((float) (Math.atan2(jogador.getZ() - getZ(), jogador.getX() - getX()) * 180.0 / Math.PI) - 90.0F);
+        setYBodyRot(getYRot());
+
+        tempoSendoOlhada = estaOlhando(jogador) ? tempoSendoOlhada + 1 : 0;
+        if (tempoSendoOlhada >= 30 || distanceTo(jogador) < 12.0) {
+            if (random.nextInt(4) == 0) {
+                perseguir(jogador);
+            } else {
+                desaparecer();
+            }
+        }
+    }
+
+    private void desaparecer() {
+        if (level() instanceof ServerLevel mundo) {
+            mundo.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.0, getZ(),
+                    40, 0.3, 0.8, 0.3, 0.02);
+        }
+        playSound(SonsFreira.SUSSURRO.get(), 1.5F, 0.7F);
+        discard();
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag dados) {
+        super.addAdditionalSaveData(dados);
+        dados.putInt("Aparicao", aparicao);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag dados) {
+        super.readAdditionalSaveData(dados);
+        aparicao = dados.getInt("Aparicao");
+    }
+
     // Irmãs não criam clima, não teleportam e não dão susto
     protected boolean ehPrincipal() {
         return true;
@@ -231,6 +289,7 @@ public class FreiraEntity extends Monster {
     }
 
     protected void perseguir(Player jogador) {
+        aparicao = 0;
         this.entityData.set(PERSEGUINDO, true);
         setTarget(jogador);
         tempoSendoOlhada = 0;
