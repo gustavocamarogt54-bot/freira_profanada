@@ -51,6 +51,17 @@ public class FreiraMod {
     public static final RegistryObject<Item> CRUCIFIXO =
             ITENS.register("crucifixo", () -> new CrucifixoItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> PAGINA_1 =
+            ITENS.register("pagina_1", () -> new PaginaItem(1, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PAGINA_2 =
+            ITENS.register("pagina_2", () -> new PaginaItem(2, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PAGINA_3 =
+            ITENS.register("pagina_3", () -> new PaginaItem(3, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CONFISSAO =
+            ITENS.register("confissao", () -> new ConfissaoItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ROSARIO =
+            ITENS.register("rosario", () -> new Item(new Item.Properties().stacksTo(1)));
+
     public FreiraMod() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Ajustes.SPEC);
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -83,6 +94,11 @@ public class FreiraMod {
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(CRUCIFIXO.get());
+            event.accept(PAGINA_1.get());
+            event.accept(PAGINA_2.get());
+            event.accept(PAGINA_3.get());
+            event.accept(CONFISSAO.get());
+            event.accept(ROSARIO.get());
         }
     }
 }

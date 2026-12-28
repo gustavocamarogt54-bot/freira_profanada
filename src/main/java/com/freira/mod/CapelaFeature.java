@@ -99,6 +99,8 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
             bau.setItem(14, new ItemStack(FreiraMod.CRUCIFIXO.get()));
         }
 
+        Convento.construir(mundo, base, sorte);
+
         // a dona da capela, rezando de frente para a cruz
         FreiraEntity freira = FreiraMod.FREIRA.get().create(mundo.getLevel());
         if (freira != null) {
