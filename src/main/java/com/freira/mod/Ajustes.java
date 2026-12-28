@@ -19,6 +19,12 @@ public class Ajustes {
 
     public static final ForgeConfigSpec.BooleanValue TENSAO_CRESCENTE;
 
+    public static final ForgeConfigSpec.BooleanValue MODO_EXTREMO;
+    public static final ForgeConfigSpec.IntValue DISTANCIA_VISAO;
+    public static final ForgeConfigSpec.IntValue DISTANCIA_AUDICAO;
+    public static final ForgeConfigSpec.IntValue MEMORIA_SEGUNDOS;
+    public static final ForgeConfigSpec.IntValue TEMPO_INVESTIGACAO;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         DANO = b.comment("Dano do ataque (2 = um coracao)").defineInRange("dano", 8.0, 1.0, 100.0);
@@ -31,6 +37,11 @@ public class Ajustes {
         CAPELA_INICIAL = b.comment("Criar capela perto do nascimento e dar o mapa?").define("capelaInicial", true);
         INTERVALO_APARICAO = b.comment("Minutos, em media, entre aparicoes").defineInRange("intervaloAparicao", 4.0, 0.2, 120.0);
         TENSAO_CRESCENTE = b.comment("As aparicoes ficam mais perigosas com o progresso?").define("tensaoCrescente", true);
+        MODO_EXTREMO = b.comment("Vida 100, dano 12, velocidade 0.38").define("modoExtremo", false);
+        DISTANCIA_VISAO = b.comment("Alcance da visao, em blocos").defineInRange("distanciaVisao", 24, 4, 64);
+        DISTANCIA_AUDICAO = b.comment("Alcance da audicao, em blocos").defineInRange("distanciaAudicao", 20, 0, 64);
+        MEMORIA_SEGUNDOS = b.comment("Por quanto tempo ela lembra onde te viu").defineInRange("memoriaSegundos", 30, 5, 300);
+        TEMPO_INVESTIGACAO = b.comment("Segundos investigando e procurando").defineInRange("tempoInvestigacao", 15, 5, 120);
         SPEC = b.build();
     }
 }

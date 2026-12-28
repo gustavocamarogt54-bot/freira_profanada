@@ -14,6 +14,7 @@ public class FreiraRenderer extends HumanoidMobRenderer<FreiraEntity, HumanoidMo
 
     public FreiraRenderer(EntityRendererProvider.Context contexto) {
         super(contexto, new FreiraModel(contexto.bakeLayer(FreiraModel.CAMADA)), 0.5F);
+        addLayer(new OlhosLayer(this));
     }
 
     // Deixa a freira mais alta que o jogador

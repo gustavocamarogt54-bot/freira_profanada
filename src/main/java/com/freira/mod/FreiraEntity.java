@@ -45,12 +45,15 @@ public class FreiraEntity extends Monster {
     private int esperaSumir = 0;
     private int aparicao = 0;
     private int chanceAtaque = 0;
+    private boolean nasceuAparicao = false;
+    private final CerebroFreira cerebro = new CerebroFreira(this);
 
     public FreiraEntity(EntityType<? extends Monster> tipo, Level level) {
         super(tipo, level);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(Ajustes.VIDA.get());
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Ajustes.DANO.get());
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(Ajustes.VELOCIDADE.get());
+        boolean extremo = Ajustes.MODO_EXTREMO.get();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(extremo ? 100.0 : Ajustes.VIDA.get());
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(extremo ? 12.0 : Ajustes.DANO.get());
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(extremo ? 0.38 : Ajustes.VELOCIDADE.get());
         setHealth(getMaxHealth());
     }
 
@@ -101,11 +104,21 @@ public class FreiraEntity extends Monster {
             esperaSumir--;
         }
 
+        if (!estaPerseguindo() && cerebro.ocupada()) {
+            cerebro.tick();
+            return;
+        }
+
         if (estaPerseguindo()) {
             if (!(getTarget() instanceof Player alvo) || !alvo.isAlive()
                     || alvo.isCreative() || alvo.isSpectator()
-                    || distanceTo(alvo) > DISTANCIA_DESISTIR) {
+                    ) {
                 voltarARezar();
+                cerebro.esquecer();
+            } else if (ehPrincipal() && !cerebro.acompanhar(alvo)) {
+                voltarARezar(); // perdeu de vista: o cerebro continua a cacada
+            } else if (ehPrincipal() && getHealth() <= getMaxHealth() * 0.25F) {
+                cerebro.talvezRecuar(alvo);
             } else if (esperaSumir == 0 && distanceTo(alvo) > 10.0 && !estaOlhando(alvo)) {
                 aparecerAtras(alvo);
             }
@@ -216,9 +229,31 @@ public class FreiraEntity extends Monster {
         }
     }
 
+    public boolean veioDeAparicao() {
+        return nasceuAparicao;
+    }
+
+    public void pararPerseguicao() {
+        voltarARezar();
+    }
+
+    public void ouvir(BlockPos origem, Player autor) {
+        if (!ehPrincipal() || estaPerseguindo()) {
+            return;
+        }
+        if (aparicao > 0) {
+            if (chanceAtaque == 0) {
+                return; // antes da capela ela so observa
+            }
+            aparicao = 0;
+        }
+        cerebro.ouvir(origem, autor);
+    }
+
     // Aparicao: observa de longe e some. As vezes, ataca.
     public void comecarAparicao(int chance) {
         chanceAtaque = chance;
+        nasceuAparicao = true;
         aparicao = 800;
     }
 
@@ -245,7 +280,7 @@ public class FreiraEntity extends Monster {
         }
     }
 
-    private void desaparecer() {
+    public void desaparecer() {
         if (level() instanceof ServerLevel mundo) {
             mundo.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.0, getZ(),
                     40, 0.3, 0.8, 0.3, 0.02);
@@ -258,6 +293,7 @@ public class FreiraEntity extends Monster {
     public void addAdditionalSaveData(CompoundTag dados) {
         super.addAdditionalSaveData(dados);
         dados.putInt("Aparicao", aparicao);
+        dados.putBoolean("NasceuAparicao", nasceuAparicao);
         dados.putInt("ChanceAtaque", chanceAtaque);
     }
 
@@ -265,6 +301,7 @@ public class FreiraEntity extends Monster {
     public void readAdditionalSaveData(CompoundTag dados) {
         super.readAdditionalSaveData(dados);
         aparicao = dados.getInt("Aparicao");
+        nasceuAparicao = dados.getBoolean("NasceuAparicao");
         chanceAtaque = dados.getInt("ChanceAtaque");
     }
 
@@ -299,6 +336,9 @@ public class FreiraEntity extends Monster {
 
     protected void perseguir(Player jogador) {
         aparicao = 0;
+        if (ehPrincipal()) {
+            cerebro.iniciarPerseguicao(jogador);
+        }
         this.entityData.set(PERSEGUINDO, true);
         setTarget(jogador);
         tempoSendoOlhada = 0;
