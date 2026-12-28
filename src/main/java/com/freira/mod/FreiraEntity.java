@@ -41,6 +41,10 @@ public class FreiraEntity extends Monster {
 
     public FreiraEntity(EntityType<? extends Monster> tipo, Level level) {
         super(tipo, level);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(Ajustes.VIDA.get());
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Ajustes.DANO.get());
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(Ajustes.VELOCIDADE.get());
+        setHealth(getMaxHealth());
     }
 
     public static AttributeSupplier.Builder criarAtributos() {
@@ -153,7 +157,7 @@ public class FreiraEntity extends Monster {
         double distancia = distanceTo(jogador);
 
         // tela escurecendo
-        if (distancia < 16.0 && tickCount % 60 == 0) {
+        if (Ajustes.ESCURECER_TELA.get() && distancia < 16.0 && tickCount % 60 == 0) {
             jogador.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 200, 0, false, false), this);
         }
         // sino ao longe
@@ -168,7 +172,7 @@ public class FreiraEntity extends Monster {
         if (distancia < 12.0 && tickCount % (estaPerseguindo() ? 15 : 35) == 0) {
             jogador.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.5F, 1.0F);
         }
-        if (tickCount % 30 == 0) {
+        if (Ajustes.APAGAR_TOCHAS.get() && tickCount % 30 == 0) {
             apagarTocha();
         }
     }

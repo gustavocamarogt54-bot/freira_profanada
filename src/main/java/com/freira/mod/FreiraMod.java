@@ -2,6 +2,7 @@ package com.freira.mod;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -14,6 +15,8 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
@@ -45,7 +48,11 @@ public class FreiraMod {
             ITENS.register("freira_spawn_egg", () -> new ForgeSpawnEggItem(
                     FREIRA, 0x0B0B0E, 0x8A0F14, new Item.Properties()));
 
+    public static final RegistryObject<Item> CRUCIFIXO =
+            ITENS.register("crucifixo", () -> new CrucifixoItem(new Item.Properties().stacksTo(1)));
+
     public FreiraMod() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Ajustes.SPEC);
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTIDADES.register(bus);
         ITENS.register(bus);
@@ -63,13 +70,19 @@ public class FreiraMod {
     private void nascimento(SpawnPlacementRegisterEvent event) {
         event.register(FREIRA.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Monster::checkMonsterSpawnRules,
+                (tipo, mundo, motivo, pos, sorte) ->
+                        (motivo != MobSpawnType.NATURAL
+                                || sorte.nextInt(100) < Ajustes.CHANCE_NASCER.get())
+                        && Monster.checkMonsterSpawnRules(tipo, mundo, motivo, pos, sorte),
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     private void abaCriativa(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(OVO.get());
+        }
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(CRUCIFIXO.get());
         }
     }
 }

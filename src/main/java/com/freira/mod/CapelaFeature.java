@@ -2,6 +2,15 @@ package com.freira.mod;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -23,6 +32,10 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel mundo = contexto.level();
         BlockPos base = contexto.origin();
         RandomSource sorte = contexto.random();
+
+        if (sorte.nextInt(100) >= Ajustes.CHANCE_CAPELA.get()) {
+            return false;
+        }
 
         // só constrói em terreno plano e seco
         for (int x = -3; x <= 3; x += 3) {
@@ -77,6 +90,15 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
         colocar(mundo, base.offset(-2, 4, -4), Blocks.COBWEB.defaultBlockState());
         colocar(mundo, base.offset(2, 4, 4), Blocks.COBWEB.defaultBlockState());
 
+        // baú com o diário e o crucifixo
+        BlockPos posBau = base.offset(-2, 0, 2);
+        colocar(mundo, posBau, Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.EAST));
+        if (mundo.getBlockEntity(posBau) instanceof ChestBlockEntity bau) {
+            bau.setItem(12, diario());
+            bau.setItem(14, new ItemStack(FreiraMod.CRUCIFIXO.get()));
+        }
+
         // a dona da capela, rezando de frente para a cruz
         FreiraEntity freira = FreiraMod.FREIRA.get().create(mundo.getLevel());
         if (freira != null) {
@@ -85,6 +107,27 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
             mundo.addFreshEntity(freira);
         }
         return true;
+    }
+
+    private ItemStack diario() {
+        String[] paginas = {
+            "Dia 3\n\nA febre chegou ao convento. J\u00e1 enterramos cinco irm\u00e3s. Rezo todas as noites, e ningu\u00e9m responde.",
+            "Dia 19\n\nAlgu\u00e9m respondeu. A voz veio de baixo do altar. Prometeu salvar as que restam, se eu rezar para ela.",
+            "Dia 20\n\nAceitei. A febre sumiu. As irm\u00e3s choram de alegria e n\u00e3o sabem o pre\u00e7o.",
+            "Dia 41\n\nN\u00e3o consigo parar de rezar. Minha boca se abre sozinha. As velas apagam quando passo.",
+            "Dia ??\n\nElas fugiram. N\u00e3o me olhe. N\u00e3o se aproxime. N\u00e3o sou mais eu quem reza.",
+            "Se algu\u00e9m ler isto: um crucifixo de ouro ainda pode me libertar. Encoste-o em mim.\n\nPerdoe-me."
+        };
+        ListTag lista = new ListTag();
+        for (String pagina : paginas) {
+            lista.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(pagina))));
+        }
+        ItemStack livro = new ItemStack(Items.WRITTEN_BOOK);
+        CompoundTag dados = livro.getOrCreateTag();
+        dados.putString("title", "Di\u00e1rio da Irm\u00e3");
+        dados.putString("author", "Irm\u00e3 sem nome");
+        dados.put("pages", lista);
+        return livro;
     }
 
     private BlockState parede(RandomSource sorte) {
