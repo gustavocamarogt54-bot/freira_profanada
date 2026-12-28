@@ -7,6 +7,8 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
@@ -27,6 +29,11 @@ public class FreiraMod {
     public static final DeferredRegister<Item> ITENS =
             DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
 
+    public static final DeferredRegister<Feature<?>> ESTRUTURAS =
+            DeferredRegister.create(ForgeRegistries.FEATURES, MODID);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> CAPELA =
+            ESTRUTURAS.register("capela", () -> new CapelaFeature(NoneFeatureConfiguration.CODEC));
+
     public static final RegistryObject<EntityType<FreiraEntity>> FREIRA =
             ENTIDADES.register("freira_profanada", () -> EntityType.Builder
                     .of(FreiraEntity::new, MobCategory.MONSTER)
@@ -42,6 +49,7 @@ public class FreiraMod {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTIDADES.register(bus);
         ITENS.register(bus);
+        ESTRUTURAS.register(bus);
         bus.addListener(this::atributos);
         bus.addListener(this::nascimento);
         bus.addListener(this::abaCriativa);

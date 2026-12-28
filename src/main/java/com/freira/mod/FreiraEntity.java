@@ -1,9 +1,16 @@
 package com.freira.mod;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -34,9 +41,9 @@ public class FreiraEntity extends Monster {
 
     public static AttributeSupplier.Builder criarAtributos() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 40.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.32)
-                .add(Attributes.ATTACK_DAMAGE, 6.0)
+                .add(Attributes.MAX_HEALTH, 50.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.35)
+                .add(Attributes.ATTACK_DAMAGE, 8.0)
                 .add(Attributes.FOLLOW_RANGE, 40.0);
     }
 
@@ -59,6 +66,7 @@ public class FreiraEntity extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        criarClima();
 
         if (estaPerseguindo()) {
             if (!(getTarget() instanceof Player alvo) || !alvo.isAlive()
@@ -82,6 +90,53 @@ public class FreiraEntity extends Monster {
         boolean perto = distanceTo(jogador) < DISTANCIA_DESPERTAR && hasLineOfSight(jogador);
         if (perto || tempoSendoOlhada >= TICKS_OLHANDO) {
             perseguir(jogador);
+        }
+    }
+
+    // Sinais de que a freira está por perto
+    private void criarClima() {
+        Player jogador = level().getNearestPlayer(getX(), getY(), getZ(),
+                32.0, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+        if (jogador == null) {
+            return;
+        }
+        double distancia = distanceTo(jogador);
+
+        // tela escurecendo
+        if (distancia < 16.0 && tickCount % 60 == 0) {
+            jogador.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 200, 0, false, false), this);
+        }
+        // sino ao longe
+        if (!estaPerseguindo() && tickCount % 200 == 0) {
+            jogador.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 0.7F, 0.5F);
+        }
+        // sussurros
+        if (distancia < 20.0 && tickCount % 90 == 0) {
+            jogador.playNotifySound(SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 2.0F, 0.5F);
+        }
+        // coração batendo, mais rápido na perseguição
+        if (distancia < 12.0 && tickCount % (estaPerseguindo() ? 15 : 35) == 0) {
+            jogador.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.5F, 1.0F);
+        }
+        if (tickCount % 30 == 0) {
+            apagarTocha();
+        }
+    }
+
+    // Apaga uma tocha por vez. A tocha cai como item, nada se perde.
+    private void apagarTocha() {
+        if (!ForgeEventFactory.getMobGriefingEvent(level(), this)) {
+            return;
+        }
+        BlockPos centro = blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(centro.offset(-8, -3, -8), centro.offset(8, 4, 8))) {
+            BlockState bloco = level().getBlockState(pos);
+            if (bloco.is(Blocks.TORCH) || bloco.is(Blocks.WALL_TORCH)
+                    || bloco.is(Blocks.SOUL_TORCH) || bloco.is(Blocks.SOUL_WALL_TORCH)) {
+                level().destroyBlock(pos, true, this);
+                playSound(SoundEvents.FIRE_EXTINGUISH, 1.0F, 0.8F);
+                return;
+            }
         }
     }
 
