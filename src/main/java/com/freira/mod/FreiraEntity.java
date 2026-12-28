@@ -1,6 +1,8 @@
 package com.freira.mod;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -76,7 +78,9 @@ public class FreiraEntity extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        criarClima();
+        if (ehPrincipal()) {
+            criarClima();
+        }
 
         if (esperaSumir > 0) {
             esperaSumir--;
@@ -115,6 +119,9 @@ public class FreiraEntity extends Monster {
 
     // Teleporta para alguns blocos atrás do jogador, se houver espaço
     private void aparecerAtras(Player jogador) {
+        if (!ehPrincipal()) {
+            return;
+        }
         Vec3 frente = Vec3.directionFromRotation(0.0F, jogador.getYRot());
         double x = jogador.getX() - frente.x * 6.0;
         double z = jogador.getZ() - frente.z * 6.0;
@@ -194,6 +201,25 @@ public class FreiraEntity extends Monster {
         }
     }
 
+    // Irmãs não criam clima, não teleportam e não dão susto
+    protected boolean ehPrincipal() {
+        return true;
+    }
+
+    public float escala() {
+        return 1.0F;
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity alvo) {
+        boolean acertou = super.doHurtTarget(alvo);
+        if (acertou && ehPrincipal() && Ajustes.SUSTO_NA_TELA.get()
+                && alvo instanceof ServerPlayer jogador) {
+            Rede.susto(jogador);
+        }
+        return acertou;
+    }
+
     private boolean estaOlhando(Player jogador) {
         Vec3 visao = jogador.getViewVector(1.0F).normalize();
         Vec3 ate = new Vec3(getX() - jogador.getX(),
@@ -204,7 +230,7 @@ public class FreiraEntity extends Monster {
                 && jogador.hasLineOfSight(this);
     }
 
-    private void perseguir(Player jogador) {
+    protected void perseguir(Player jogador) {
         this.entityData.set(PERSEGUINDO, true);
         setTarget(jogador);
         tempoSendoOlhada = 0;

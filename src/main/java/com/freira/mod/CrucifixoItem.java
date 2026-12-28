@@ -23,6 +23,13 @@ public class CrucifixoItem extends Item {
         if (!(alvo instanceof FreiraEntity freira) || !freira.isAlive()) {
             return InteractionResult.PASS;
         }
+        if (freira instanceof MadreEntity) {
+            if (!jogador.level().isClientSide) {
+                jogador.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable("freira.madre.imune"), true);
+            }
+            return InteractionResult.sidedSuccess(jogador.level().isClientSide);
+        }
         if (freira.level() instanceof ServerLevel mundo) {
             mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                     freira.getX(), freira.getY() + 1.0, freira.getZ(), 80, 0.4, 0.9, 0.4, 0.05);

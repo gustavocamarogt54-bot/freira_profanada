@@ -19,7 +19,8 @@ public class FreiraRenderer extends HumanoidMobRenderer<FreiraEntity, HumanoidMo
     // Deixa a freira mais alta que o jogador
     @Override
     protected void scale(FreiraEntity freira, PoseStack pose, float parcial) {
-        pose.scale(1.1F, 1.2F, 1.1F);
+        float e = freira.escala();
+        pose.scale(1.1F * e, 1.2F * e, 1.1F * e);
     }
 
     @Override

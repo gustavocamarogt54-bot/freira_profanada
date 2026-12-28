@@ -13,6 +13,8 @@ public class Ajustes {
     public static final ForgeConfigSpec.IntValue CHANCE_NASCER;
     public static final ForgeConfigSpec.IntValue CHANCE_CAPELA;
 
+    public static final ForgeConfigSpec.BooleanValue SUSTO_NA_TELA;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         DANO = b.comment("Dano do ataque (2 = um coracao)").defineInRange("dano", 8.0, 1.0, 100.0);
@@ -22,6 +24,7 @@ public class Ajustes {
         ESCURECER_TELA = b.comment("A tela escurece perto dela?").define("escurecerTela", true);
         CHANCE_NASCER = b.comment("Chance de nascimento natural, em %").defineInRange("chanceNascer", 100, 0, 100);
         CHANCE_CAPELA = b.comment("Chance das capelas, em %").defineInRange("chanceCapela", 100, 0, 100);
+        SUSTO_NA_TELA = b.comment("Mostrar o rosto na tela quando ela ataca?").define("sustoNaTela", true);
         SPEC = b.build();
     }
 }

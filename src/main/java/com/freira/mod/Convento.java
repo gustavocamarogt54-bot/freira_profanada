@@ -81,6 +81,18 @@ public class Convento {
             }
         }
 
+        // tres irmas possuidas rezando no labirinto
+        int[][] celulas = {{1, 13}, {7, 7}, {3, 3}};
+        for (int[] c : celulas) {
+            FreiraEntity irma = FreiraMod.IRMA.get().create(mundo.getLevel());
+            if (irma != null) {
+                BlockPos pos = canto.offset(c[0], 1, c[1]);
+                irma.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+                irma.setPersistenceRequired();
+                mundo.addFreshEntity(irma);
+            }
+        }
+
         // poco com escada e alcapao dentro da capela
         for (int y = 1; y <= 9; y++) {
             BlockPos pos = canto.offset(15, y, 5);
