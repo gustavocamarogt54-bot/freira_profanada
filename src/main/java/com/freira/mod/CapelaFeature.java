@@ -14,6 +14,10 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -71,14 +75,17 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
                     if (parede && !janela && !(porta && y <= 2)) {
                         bloco = parede(sorte);
                     }
+                    if (janela && sorte.nextInt(3) != 0) { // grades quebradas
+                        bloco = Blocks.IRON_BARS.defaultBlockState()
+                                .setValue(IronBarsBlock.NORTH, true)
+                                .setValue(IronBarsBlock.SOUTH, true);
+                    }
                     colocar(mundo, base.offset(x, y, z), bloco);
-                }
-                // teto quebrado
-                if (sorte.nextInt(6) != 0) {
-                    colocar(mundo, base.offset(x, 5, z), parede(sorte));
                 }
             }
         }
+
+        telhadoETorre(mundo, base, sorte);
 
         // cruz invertida na parede do fundo
         for (int y = 1; y <= 4; y++) {
@@ -86,6 +93,14 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
         }
         colocar(mundo, base.offset(-1, 2, 5), Blocks.GILDED_BLACKSTONE.defaultBlockState());
         colocar(mundo, base.offset(1, 2, 5), Blocks.GILDED_BLACKSTONE.defaultBlockState());
+
+        // bancos virados para o altar
+        BlockState banco = Blocks.DARK_OAK_STAIRS.defaultBlockState()
+                .setValue(StairBlock.FACING, Direction.NORTH);
+        for (int x : new int[]{-2, -1, 2}) {
+            colocar(mundo, base.offset(x, 0, -2), banco);
+        }
+        cemiterio(mundo, base, sorte);
 
         // velas e teias
         BlockState velas = Blocks.CANDLE.defaultBlockState()
@@ -132,6 +147,58 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
         dados.putString("author", "Irm\u00e3 sem nome");
         dados.put("pages", lista);
         return livro;
+    }
+
+    private void telhadoETorre(WorldGenLevel mundo, BlockPos base, RandomSource sorte) {
+        BlockState telha = Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState();
+        for (int z = -5; z <= 5; z++) {
+            boolean ponta = Math.abs(z) == 5;
+            for (int nivel = 0; nivel < 3; nivel++) {
+                int borda = 3 - nivel;
+                for (int x = -borda; x <= borda; x++) {
+                    BlockState bloco = Blocks.AIR.defaultBlockState();
+                    if (Math.abs(x) == borda) {
+                        if (ponta || sorte.nextInt(7) != 0) {
+                            bloco = telha.setValue(StairBlock.FACING,
+                                    x < 0 ? Direction.EAST : Direction.WEST);
+                        }
+                    } else if (ponta) {
+                        bloco = parede(sorte);
+                    }
+                    colocar(mundo, base.offset(x, 5 + nivel, z), bloco);
+                }
+            }
+            colocar(mundo, base.offset(0, 8, z), Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState());
+        }
+        // torre do sino sobre a entrada
+        for (int y = 8; y <= 10; y++) {
+            colocar(mundo, base.offset(-1, y, -5), Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState());
+            colocar(mundo, base.offset(1, y, -5), Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState());
+        }
+        for (int x = -1; x <= 1; x++) {
+            colocar(mundo, base.offset(x, 11, -5), Blocks.DEEPSLATE_TILES.defaultBlockState());
+        }
+        colocar(mundo, base.offset(0, 10, -5), Blocks.BELL.defaultBlockState()
+                .setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING));
+    }
+
+    // Tumulos ao lado da capela, acompanhando o terreno
+    private void cemiterio(WorldGenLevel mundo, BlockPos base, RandomSource sorte) {
+        for (int x = -8; x <= -6; x += 2) {
+            for (int z = -4; z <= 4; z += 3) {
+                int px = base.getX() + x;
+                int pz = base.getZ() + z;
+                int y = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz);
+                BlockPos lapide = new BlockPos(px, y, pz);
+                if (Math.abs(y - base.getY()) > 3 || !mundo.getFluidState(lapide.below()).isEmpty()) {
+                    continue;
+                }
+                colocar(mundo, lapide, sorte.nextBoolean()
+                        ? Blocks.COBBLED_DEEPSLATE_WALL.defaultBlockState()
+                        : Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+                colocar(mundo, lapide.below().south(), Blocks.SOUL_SOIL.defaultBlockState());
+            }
+        }
     }
 
     private BlockState parede(RandomSource sorte) {

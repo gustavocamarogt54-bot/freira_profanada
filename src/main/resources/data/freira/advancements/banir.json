@@ -1,0 +1,1 @@
+{"display": {"icon": {"item": "freira:crucifixo"}, "title": {"translate": "freira.conquista.banir"}, "description": {"translate": "freira.conquista.banir.desc"}, "frame": "task", "show_toast": true, "announce_to_chat": true, "hidden": false}, "criteria": {"c": {"trigger": "minecraft:impossible"}}, "parent": "freira:capela"}

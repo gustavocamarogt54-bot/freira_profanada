@@ -17,6 +17,8 @@ public class Ajustes {
     public static final ForgeConfigSpec.BooleanValue CAPELA_INICIAL;
     public static final ForgeConfigSpec.DoubleValue INTERVALO_APARICAO;
 
+    public static final ForgeConfigSpec.BooleanValue TENSAO_CRESCENTE;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         DANO = b.comment("Dano do ataque (2 = um coracao)").defineInRange("dano", 8.0, 1.0, 100.0);
@@ -28,6 +30,7 @@ public class Ajustes {
         SUSTO_NA_TELA = b.comment("Mostrar o rosto na tela quando ela ataca?").define("sustoNaTela", true);
         CAPELA_INICIAL = b.comment("Criar capela perto do nascimento e dar o mapa?").define("capelaInicial", true);
         INTERVALO_APARICAO = b.comment("Minutos, em media, entre aparicoes").defineInRange("intervaloAparicao", 4.0, 0.2, 120.0);
+        TENSAO_CRESCENTE = b.comment("As aparicoes ficam mais perigosas com o progresso?").define("tensaoCrescente", true);
         SPEC = b.build();
     }
 }

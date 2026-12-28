@@ -3,6 +3,12 @@ package com.freira.mod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -28,9 +34,11 @@ public class Mundo {
     /** Guarda no mundo onde a capela inicial foi construida. */
     public static class Dados extends SavedData {
         BlockPos capela;
+        boolean liberta; // final verdadeiro ja aconteceu
 
         static Dados carregar(CompoundTag tag) {
             Dados dados = new Dados();
+            dados.liberta = tag.getBoolean("liberta");
             if (tag.contains("x")) {
                 dados.capela = new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
             }
@@ -39,12 +47,40 @@ public class Mundo {
 
         @Override
         public CompoundTag save(CompoundTag tag) {
+            tag.putBoolean("liberta", liberta);
             if (capela != null) {
                 tag.putInt("x", capela.getX());
                 tag.putInt("y", capela.getY());
                 tag.putInt("z", capela.getZ());
             }
             return tag;
+        }
+    }
+
+    public static Dados dados(MinecraftServer servidor) {
+        return servidor.overworld().getDataStorage()
+                .computeIfAbsent(Dados::carregar, Dados::new, "freira_capela");
+    }
+
+    // Final verdadeiro: a maldicao acaba neste mundo
+    public static void libertar(MinecraftServer servidor) {
+        Dados dados = dados(servidor);
+        if (dados.liberta) {
+            return;
+        }
+        dados.liberta = true;
+        dados.setDirty();
+        for (ServerPlayer jogador : servidor.getPlayerList().getPlayers()) {
+            jogador.connection.send(new ClientboundSetTitlesAnimationPacket(30, 120, 50));
+            jogador.connection.send(new ClientboundSetSubtitleTextPacket(
+                    Component.translatable("freira.fim.subtitulo")));
+            jogador.connection.send(new ClientboundSetTitleTextPacket(
+                    Component.translatable("freira.fim.titulo")));
+            for (int i = 1; i <= 3; i++) {
+                jogador.sendSystemMessage(Component.translatable("freira.fim." + i));
+            }
+            jogador.removeEffect(MobEffects.DARKNESS);
+            jogador.playNotifySound(SonsFreira.SINO.get(), SoundSource.MASTER, 1.0F, 1.2F);
         }
     }
 
@@ -119,12 +155,22 @@ public class Mundo {
             return;
         }
         ServerLevel mundo = jogador.serverLevel();
+        if (mundo.dimension() == Level.OVERWORLD) {
+            verificarLugares(mundo, jogador);
+        }
         if (mundo.dimension() != Level.OVERWORLD || mundo.getDifficulty() == Difficulty.PEACEFUL
                 || jogador.isCreative() || jogador.isSpectator()) {
             return;
         }
+        if (dados(jogador.server).liberta) {
+            return; // depois do final, sem aparicoes
+        }
         RandomSource sorte = jogador.getRandom();
+        int fase = fase(jogador);
         double intervalo = Ajustes.INTERVALO_APARICAO.get() * 1200;
+        if (Ajustes.TENSAO_CRESCENTE.get()) {
+            intervalo *= 1.5 - 0.2 * fase; // fica mais frequente com o progresso
+        }
         long agora = mundo.getGameTime();
         CompoundTag dados = jogador.getPersistentData();
         long proxima = dados.getLong("freira_proxima");
@@ -139,13 +185,41 @@ public class Mundo {
                 new AABB(jogador.blockPosition()).inflate(64.0),
                 f -> !(f instanceof IrmaEntity)).isEmpty();
         // de dia ela aparece bem menos
-        if (!jaExiste && (!mundo.isDay() || sorte.nextInt(3) == 0) && aparecer(mundo, jogador)) {
+        if (!jaExiste && (!mundo.isDay() || sorte.nextInt(3) == 0) && aparecer(mundo, jogador, fase)) {
             dados.putLong("freira_proxima", agora + (long) (intervalo * (0.5 + sorte.nextDouble())));
         }
     }
 
+    // 0 = nada descoberto; 1 = achou a capela; 2 a 4 = uma a tres paginas
+    private static int fase(ServerPlayer jogador) {
+        int fase = Conquistas.tem(jogador, "capela") ? 1 : 0;
+        for (int i = 1; i <= 3; i++) {
+            if (Conquistas.tem(jogador, "pagina_" + i)) {
+                fase++;
+            }
+        }
+        return Math.min(fase, 4);
+    }
+
+    private static void verificarLugares(ServerLevel mundo, ServerPlayer jogador) {
+        Dados dados = mundo.getDataStorage().get(Dados::carregar, "freira_capela");
+        if (dados == null || dados.capela == null) {
+            return;
+        }
+        BlockPos c = dados.capela;
+        BlockPos p = jogador.blockPosition();
+        if (p.distSqr(c) < 100) {
+            Conquistas.dar(jogador, "capela");
+        }
+        if (p.getY() <= c.getY() - 6 && p.getY() >= c.getY() - 10
+                && Math.abs(p.getX() - c.getX() + 6) <= 8 && Math.abs(p.getZ() - c.getZ()) <= 8) {
+            Conquistas.dar(jogador, "capela");
+            Conquistas.dar(jogador, "convento");
+        }
+    }
+
     // Coloca a freira a 20-30 blocos, dentro do campo de visao
-    private static boolean aparecer(ServerLevel mundo, ServerPlayer jogador) {
+    private static boolean aparecer(ServerLevel mundo, ServerPlayer jogador, int fase) {
         RandomSource sorte = jogador.getRandom();
         FreiraEntity freira = FreiraMod.FREIRA.get().create(mundo);
         if (freira == null) {
@@ -164,7 +238,8 @@ public class Mundo {
                 freira.moveTo(x + 0.5, y, z + 0.5, 0.0F, 0.0F);
                 if (mundo.noCollision(freira) && !mundo.containsAnyLiquid(freira.getBoundingBox())
                         && jogador.hasLineOfSight(freira)) {
-                    freira.comecarAparicao();
+                    // sem visitar a capela, ela so observa
+                    freira.comecarAparicao(Ajustes.TENSAO_CRESCENTE.get() ? fase * 12 : 25);
                     mundo.addFreshEntity(freira);
                     return true;
                 }

@@ -1,0 +1,1 @@
+{"display": {"icon": {"item": "freira:altar_profano"}, "title": {"translate": "freira.conquista.convento"}, "description": {"translate": "freira.conquista.convento.desc"}, "frame": "task", "show_toast": true, "announce_to_chat": true, "hidden": false}, "criteria": {"c": {"trigger": "minecraft:impossible"}}, "parent": "freira:capela"}

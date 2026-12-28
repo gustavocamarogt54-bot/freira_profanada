@@ -44,6 +44,7 @@ public class FreiraEntity extends Monster {
     private int tempoSendoOlhada = 0;
     private int esperaSumir = 0;
     private int aparicao = 0;
+    private int chanceAtaque = 0;
 
     public FreiraEntity(EntityType<? extends Monster> tipo, Level level) {
         super(tipo, level);
@@ -82,6 +83,11 @@ public class FreiraEntity extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (tickCount % 40 == 0 && isPersistenceRequired() && level() instanceof ServerLevel mundo
+                && Mundo.dados(mundo.getServer()).liberta) {
+            discard();
+            return;
+        }
         if (ehPrincipal()) {
             criarClima();
         }
@@ -211,7 +217,8 @@ public class FreiraEntity extends Monster {
     }
 
     // Aparicao: observa de longe e some. As vezes, ataca.
-    public void comecarAparicao() {
+    public void comecarAparicao(int chance) {
+        chanceAtaque = chance;
         aparicao = 800;
     }
 
@@ -230,7 +237,7 @@ public class FreiraEntity extends Monster {
 
         tempoSendoOlhada = estaOlhando(jogador) ? tempoSendoOlhada + 1 : 0;
         if (tempoSendoOlhada >= 30 || distanceTo(jogador) < 12.0) {
-            if (random.nextInt(4) == 0) {
+            if (random.nextInt(100) < chanceAtaque) {
                 perseguir(jogador);
             } else {
                 desaparecer();
@@ -251,12 +258,14 @@ public class FreiraEntity extends Monster {
     public void addAdditionalSaveData(CompoundTag dados) {
         super.addAdditionalSaveData(dados);
         dados.putInt("Aparicao", aparicao);
+        dados.putInt("ChanceAtaque", chanceAtaque);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag dados) {
         super.readAdditionalSaveData(dados);
         aparicao = dados.getInt("Aparicao");
+        chanceAtaque = dados.getInt("ChanceAtaque");
     }
 
     // Irmãs não criam clima, não teleportam e não dão susto

@@ -1,0 +1,1 @@
+{"display": {"icon": {"item": "freira:altar_profano"}, "title": {"translate": "freira.conquista.raiz"}, "description": {"translate": "freira.conquista.raiz.desc"}, "frame": "task", "show_toast": true, "announce_to_chat": false, "hidden": false, "background": "minecraft:textures/block/deepslate_tiles.png"}, "criteria": {"c": {"trigger": "minecraft:tick"}}}

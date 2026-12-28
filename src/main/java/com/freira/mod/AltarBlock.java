@@ -35,6 +35,10 @@ public class AltarBlock extends Block {
         if (!(level instanceof ServerLevel mundo)) {
             return InteractionResult.SUCCESS;
         }
+        if (Mundo.dados(mundo.getServer()).liberta) {
+            jogador.displayClientMessage(Component.translatable("freira.altar.silencio"), true);
+            return InteractionResult.CONSUME;
+        }
         for (Direction lado : Direction.Plane.HORIZONTAL) {
             BlockState vela = mundo.getBlockState(pos.relative(lado));
             if (!(vela.getBlock() instanceof CandleBlock) || !vela.getValue(CandleBlock.LIT)) {
@@ -65,6 +69,10 @@ public class AltarBlock extends Block {
             mundo.addFreshEntity(raio);
         }
         mundo.playSound(null, pos, SonsFreira.SINO.get(), SoundSource.HOSTILE, 3.0F, 0.6F);
+        if (jogador instanceof net.minecraft.server.level.ServerPlayer sp) {
+            Conquistas.dar(sp, "capela");
+            Conquistas.dar(sp, "madre");
+        }
         if (!jogador.isCreative()) {
             madre.perseguir(jogador);
         }

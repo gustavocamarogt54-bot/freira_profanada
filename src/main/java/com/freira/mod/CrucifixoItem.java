@@ -38,6 +38,9 @@ public class CrucifixoItem extends Item {
             mundo.playSound(null, freira.blockPosition(), SoundEvents.BELL_RESONATE,
                     SoundSource.HOSTILE, 2.0F, 1.0F);
             freira.discard();
+            if (jogador instanceof net.minecraft.server.level.ServerPlayer sp) {
+                Conquistas.dar(sp, "banir");
+            }
             item.shrink(1);
         }
         return InteractionResult.sidedSuccess(jogador.level().isClientSide);

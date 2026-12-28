@@ -34,6 +34,7 @@ public class ConfissaoItem extends Item {
             jogador.removeEffect(MobEffects.DARKNESS);
             freira.spawnAtLocation(FreiraMod.ROSARIO.get());
             freira.discard();
+            Mundo.libertar(mundo.getServer());
             item.shrink(1);
         }
         return InteractionResult.sidedSuccess(jogador.level().isClientSide);
