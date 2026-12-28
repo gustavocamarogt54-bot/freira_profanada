@@ -4,7 +4,6 @@ import com.freira.mod.FreiraEntity;
 import com.freira.mod.FreiraMod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +13,7 @@ public class FreiraRenderer extends HumanoidMobRenderer<FreiraEntity, HumanoidMo
             new ResourceLocation(FreiraMod.MODID, "textures/entity/freira.png");
 
     public FreiraRenderer(EntityRendererProvider.Context contexto) {
-        super(contexto, new FreiraModel(contexto.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
+        super(contexto, new FreiraModel(contexto.bakeLayer(FreiraModel.CAMADA)), 0.5F);
     }
 
     // Deixa a freira mais alta que o jogador

@@ -49,6 +49,7 @@ public class FreiraMod {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTIDADES.register(bus);
         ITENS.register(bus);
+        SonsFreira.SONS.register(bus);
         ESTRUTURAS.register(bus);
         bus.addListener(this::atributos);
         bus.addListener(this::nascimento);

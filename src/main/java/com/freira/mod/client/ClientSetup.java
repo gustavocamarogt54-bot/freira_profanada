@@ -9,6 +9,11 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = FreiraMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientSetup {
     @SubscribeEvent
+    public static void registrarModelo(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(FreiraModel.CAMADA, FreiraModel::criarModelo);
+    }
+
+    @SubscribeEvent
     public static void registrarVisual(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(FreiraMod.FREIRA.get(), FreiraRenderer::new);
     }

@@ -1,0 +1,26 @@
+{
+  "sino": {
+    "subtitle": "subtitles.freira.sino",
+    "sounds": [
+      "freira:sino"
+    ]
+  },
+  "grito": {
+    "subtitle": "subtitles.freira.grito",
+    "sounds": [
+      "freira:grito"
+    ]
+  },
+  "reza": {
+    "subtitle": "subtitles.freira.reza",
+    "sounds": [
+      "freira:reza"
+    ]
+  },
+  "sussurro": {
+    "subtitle": "subtitles.freira.sussurro",
+    "sounds": [
+      "freira:sussurro"
+    ]
+  }
+}

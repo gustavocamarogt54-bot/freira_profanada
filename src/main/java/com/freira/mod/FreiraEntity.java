@@ -4,7 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -34,6 +37,7 @@ public class FreiraEntity extends Monster {
             SynchedEntityData.defineId(FreiraEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int tempoSendoOlhada = 0;
+    private int esperaSumir = 0;
 
     public FreiraEntity(EntityType<? extends Monster> tipo, Level level) {
         super(tipo, level);
@@ -60,6 +64,8 @@ public class FreiraEntity extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        ((GroundPathNavigation) getNavigation()).setCanOpenDoors(true);
+        this.goalSelector.addGoal(0, new OpenDoorGoal(this, false));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.1, true));
     }
 
@@ -68,11 +74,17 @@ public class FreiraEntity extends Monster {
         super.customServerAiStep();
         criarClima();
 
+        if (esperaSumir > 0) {
+            esperaSumir--;
+        }
+
         if (estaPerseguindo()) {
             if (!(getTarget() instanceof Player alvo) || !alvo.isAlive()
                     || alvo.isCreative() || alvo.isSpectator()
                     || distanceTo(alvo) > DISTANCIA_DESISTIR) {
                 voltarARezar();
+            } else if (esperaSumir == 0 && distanceTo(alvo) > 10.0 && !estaOlhando(alvo)) {
+                aparecerAtras(alvo);
             }
             return;
         }
@@ -85,12 +97,50 @@ public class FreiraEntity extends Monster {
             return;
         }
 
-        tempoSendoOlhada = estaOlhando(jogador) ? tempoSendoOlhada + 1 : 0;
+        boolean olhando = estaOlhando(jogador);
+        if (!olhando && tempoSendoOlhada > 5 && esperaSumir == 0 && random.nextBoolean()) {
+            aparecerAtras(jogador);
+        }
+        tempoSendoOlhada = olhando ? tempoSendoOlhada + 1 : 0;
 
         boolean perto = distanceTo(jogador) < DISTANCIA_DESPERTAR && hasLineOfSight(jogador);
         if (perto || tempoSendoOlhada >= TICKS_OLHANDO) {
             perseguir(jogador);
         }
+    }
+
+    // Teleporta para alguns blocos atrás do jogador, se houver espaço
+    private void aparecerAtras(Player jogador) {
+        Vec3 frente = Vec3.directionFromRotation(0.0F, jogador.getYRot());
+        double x = jogador.getX() - frente.x * 6.0;
+        double z = jogador.getZ() - frente.z * 6.0;
+        if (randomTeleport(x, jogador.getY() + 2.0, z, false)) {
+            getNavigation().stop();
+            playSound(SonsFreira.SUSSURRO.get(), 1.0F, 0.8F);
+            esperaSumir = 200; // 10 segundos até poder sumir de novo
+        } else {
+            esperaSumir = 40;
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return estaPerseguindo() ? null : SonsFreira.REZA.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 100;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource fonte) {
+        return SonsFreira.SUSSURRO.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SonsFreira.GRITO.get();
     }
 
     // Sinais de que a freira está por perto
@@ -108,11 +158,11 @@ public class FreiraEntity extends Monster {
         }
         // sino ao longe
         if (!estaPerseguindo() && tickCount % 200 == 0) {
-            jogador.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 0.7F, 0.5F);
+            jogador.playNotifySound(SonsFreira.SINO.get(), SoundSource.HOSTILE, 0.35F, 0.85F);
         }
         // sussurros
         if (distancia < 20.0 && tickCount % 90 == 0) {
-            jogador.playNotifySound(SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 2.0F, 0.5F);
+            jogador.playNotifySound(SonsFreira.SUSSURRO.get(), SoundSource.HOSTILE, 0.8F, 1.0F);
         }
         // coração batendo, mais rápido na perseguição
         if (distancia < 12.0 && tickCount % (estaPerseguindo() ? 15 : 35) == 0) {
@@ -154,8 +204,8 @@ public class FreiraEntity extends Monster {
         this.entityData.set(PERSEGUINDO, true);
         setTarget(jogador);
         tempoSendoOlhada = 0;
-        playSound(SoundEvents.GHAST_SCREAM, 1.5F, 0.6F);
-        playSound(SoundEvents.BELL_BLOCK, 2.0F, 0.5F);
+        playSound(SonsFreira.GRITO.get(), 1.5F, 1.0F);
+        playSound(SonsFreira.SINO.get(), 2.0F, 1.0F);
     }
 
     private void voltarARezar() {
