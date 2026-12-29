@@ -34,5 +34,11 @@
     "sounds": [
       "freira:susto"
     ]
+  },
+  "caixinha": {
+    "subtitle": "subtitles.freira.caixinha",
+    "sounds": [
+      "freira:caixinha"
+    ]
   }
 }

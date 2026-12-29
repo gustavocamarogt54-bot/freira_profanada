@@ -95,6 +95,19 @@ public class FreiraEntity extends Monster {
             criarClima();
         }
 
+        if (atordoada > 0) {
+            atordoada--;
+            getNavigation().stop();
+            return;
+        }
+        if (distraida > 0) {
+            distraida--;
+            if (isca != null && tickCount % 10 == 0) {
+                getNavigation().moveTo(isca.getX() + 0.5, isca.getY(), isca.getZ() + 0.5, 0.9);
+            }
+            return;
+        }
+
         if (aparicao > 0) {
             observar();
             return;
@@ -316,6 +329,9 @@ public class FreiraEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(Entity alvo) {
+        if (atordoada > 0 || distraida > 0) {
+            return false;
+        }
         boolean acertou = super.doHurtTarget(alvo);
         if (acertou && ehPrincipal() && Ajustes.SUSTO_NA_TELA.get()
                 && alvo instanceof ServerPlayer jogador) {
@@ -335,9 +351,30 @@ public class FreiraEntity extends Monster {
     }
 
     private int ultimoGrito = -1000;
+    private int atordoada = 0;   // agua benta
+    private int distraida = 0;   // caixinha de musica
+    private BlockPos isca;
+
+    public void atordoar(int ticks) {
+        atordoada = ticks;
+        getNavigation().stop();
+        addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 6));
+        playSound(SonsFreira.GRITO.get(), 1.0F, 1.4F);
+    }
+
+    public void atrair(BlockPos pos, int ticks) {
+        if (estaPerseguindo()) {
+            voltarARezar();
+        }
+        cerebro.esquecer();
+        aparicao = 0;
+        isca = pos;
+        distraida = ticks;
+    }
 
     protected void perseguir(Player jogador) {
         aparicao = 0;
+        distraida = 0;
         if (ehPrincipal()) {
             cerebro.iniciarPerseguicao(jogador);
         }

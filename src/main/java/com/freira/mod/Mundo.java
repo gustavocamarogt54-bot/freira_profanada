@@ -15,6 +15,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -35,10 +37,18 @@ public class Mundo {
     public static class Dados extends SavedData {
         BlockPos capela;
         boolean liberta; // final verdadeiro ja aconteceu
+        boolean rota;    // estruturas ja construidas
+        BlockPos casa;
+        BlockPos sino;
 
         static Dados carregar(CompoundTag tag) {
             Dados dados = new Dados();
             dados.liberta = tag.getBoolean("liberta");
+            dados.rota = tag.getBoolean("rota");
+            if (tag.contains("casa")) {
+                dados.casa = BlockPos.of(tag.getLong("casa"));
+                dados.sino = BlockPos.of(tag.getLong("sino"));
+            }
             if (tag.contains("x")) {
                 dados.capela = new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
             }
@@ -48,6 +58,11 @@ public class Mundo {
         @Override
         public CompoundTag save(CompoundTag tag) {
             tag.putBoolean("liberta", liberta);
+            tag.putBoolean("rota", rota);
+            if (casa != null) {
+                tag.putLong("casa", casa.asLong());
+                tag.putLong("sino", sino.asLong());
+            }
             if (capela != null) {
                 tag.putInt("x", capela.getX());
                 tag.putInt("y", capela.getY());
@@ -97,6 +112,21 @@ public class Mundo {
             dados.setDirty();
         }
 
+        if (!dados.rota) {
+            // a rota segue para o lado oposto ao da capela
+            BlockPos spawn = mundo.getSharedSpawnPos();
+            double angulo = Math.atan2(spawn.getZ() - dados.capela.getZ(), spawn.getX() - dados.capela.getX());
+            BlockPos[] pontos = Rota.construir(mundo, angulo);
+            dados.casa = pontos[0];
+            dados.sino = pontos[1];
+            dados.rota = true;
+            dados.setDirty();
+        }
+        if (dados.casa != null) {
+            jogador.sendSystemMessage(Component.translatable("freira.casa",
+                    dados.casa.getX(), dados.casa.getZ()));
+        }
+
         CompoundTag raiz = jogador.getPersistentData();
         CompoundTag salvo = raiz.getCompound(Player.PERSISTED_NBT_TAG);
         if (!salvo.getBoolean("freira_mapa")) {
@@ -111,6 +141,23 @@ public class Mundo {
             salvo.putBoolean("freira_mapa", true);
             raiz.put(Player.PERSISTED_NBT_TAG, salvo);
         }
+    }
+
+    // Tocar o sino da torre chama a freira
+    @SubscribeEvent
+    public static void aoTocarSino(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer jogador)
+                || jogador.serverLevel().dimension() != Level.OVERWORLD) {
+            return;
+        }
+        Dados dados = dados(jogador.server);
+        if (dados.liberta || !event.getPos().equals(dados.sino)
+                || jogador.getCooldowns().isOnCooldown(Items.BELL)) {
+            return;
+        }
+        jogador.getCooldowns().addCooldown(Items.BELL, 600);
+        jogador.displayClientMessage(Component.translatable("freira.sino.chamou"), true);
+        jogador.getPersistentData().putLong("freira_proxima", jogador.serverLevel().getGameTime() + 60);
     }
 
     // Procura um lugar plano e seco entre 80 e 180 blocos do nascimento

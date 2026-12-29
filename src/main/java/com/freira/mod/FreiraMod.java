@@ -65,6 +65,15 @@ public class FreiraMod {
     public static final RegistryObject<Item> ROSARIO =
             ITENS.register("rosario", () -> new Item(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> AGUA_BENTA =
+            ITENS.register("agua_benta", () -> new ItensTerror.AguaBenta(new Item.Properties().stacksTo(8)));
+    public static final RegistryObject<Item> TERCO =
+            ITENS.register("terco", () -> new ItensTerror.Terco(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CAIXA_MUSICA =
+            ITENS.register("caixa_musica", () -> new ItensTerror.CaixaMusica(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CHAVES =
+            ITENS.register("chaves", () -> new ItensTerror.Chaves(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<EntityType<FreiraEntity>> IRMA =
             ENTIDADES.register("irma_possuida", () -> EntityType.Builder
                     .<FreiraEntity>of(IrmaEntity::new, MobCategory.MONSTER)
@@ -130,6 +139,10 @@ public class FreiraMod {
             event.accept(PAGINA_3.get());
             event.accept(CONFISSAO.get());
             event.accept(ROSARIO.get());
+            event.accept(AGUA_BENTA.get());
+            event.accept(TERCO.get());
+            event.accept(CAIXA_MUSICA.get());
+            event.accept(CHAVES.get());
         }
     }
 }

@@ -16,6 +16,7 @@ public class SonsFreira {
     public static final RegistryObject<SoundEvent> SUSSURRO = registrar("sussurro");
 
     public static final RegistryObject<SoundEvent> SUSTO = registrar("susto");
+    public static final RegistryObject<SoundEvent> CAIXINHA = registrar("caixinha");
 
     private static RegistryObject<SoundEvent> registrar(String nome) {
         return SONS.register(nome, () -> SoundEvent.createVariableRangeEvent(
