@@ -21,6 +21,12 @@ jobs:
 
       - name: Baixar o MDK do Forge e colocar o mod nele
         run: |
+          ZIP=$(ls freira_profanada_*.zip 2>/dev/null | sort -V | tail -1)
+          if [ -n "$ZIP" ]; then
+            echo "Usando $ZIP"
+            rm -rf src
+            unzip -q "$ZIP"
+          fi
           test -d src || { echo "ERRO: a pasta src precisa estar na raiz do repositorio"; exit 1; }
           curl -fL -o mdk.zip "https://maven.minecraftforge.net/net/minecraftforge/forge/$FORGE/forge-$FORGE-mdk.zip"
           unzip -q mdk.zip -d mdk
