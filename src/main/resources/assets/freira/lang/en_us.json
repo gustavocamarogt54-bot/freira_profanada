@@ -62,5 +62,6 @@
  "freira.noite.titulo": "§4Night of Profanation",
  "freira.noite.subtitulo": "No one sleeps tonight",
  "freira.noite.fim": "§7Day has broken. She has withdrawn.",
- "freira.noite.cama": "You cannot sleep. She is awake."
+ "freira.noite.cama": "You cannot sleep. She is awake.",
+ "freira.escondido": "§aYou are hidden..."
 }

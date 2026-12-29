@@ -30,6 +30,19 @@ public class ArmarioBlock extends Block {
         return false;
     }
 
+    // aviso na tela enquanto estiver escondido
+    @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = FreiraMod.MODID)
+    public static class Aviso {
+        @net.minecraftforge.eventbus.api.SubscribeEvent
+        public static void aoPassarTempo(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+            if (event.phase == net.minecraftforge.event.TickEvent.Phase.END
+                    && !event.player.level().isClientSide && event.player.tickCount % 10 == 0
+                    && escondido(event.player)) {
+                event.player.displayClientMessage(Component.translatable("freira.escondido"), true);
+            }
+        }
+    }
+
     @Override
     public InteractionResult use(BlockState estado, Level level, BlockPos pos, Player jogador,
                                  InteractionHand mao, BlockHitResult toque) {

@@ -128,6 +128,11 @@ public class FreiraEntity extends Monster {
                     ) {
                 voltarARezar();
                 cerebro.esquecer();
+            } else if (distanceTo(alvo) > 3.0F && ArmarioBlock.escondido(alvo)) {
+                voltarARezar(); // escondeu a tempo: ela desiste na hora
+                if (ehPrincipal()) {
+                    cerebro.despistar();
+                }
             } else if (ehPrincipal() && !cerebro.acompanhar(alvo)) {
                 voltarARezar(); // perdeu de vista: o cerebro continua a cacada
             } else if (ehPrincipal() && getHealth() <= getMaxHealth() * 0.25F) {
@@ -345,7 +350,7 @@ public class FreiraEntity extends Monster {
     // escondido no armario ela nao enxerga, a nao ser colada no jogador
     @Override
     public boolean hasLineOfSight(Entity alvo) {
-        if (alvo instanceof Player jogador && distanceTo(jogador) > 2.5F
+        if (alvo instanceof Player jogador && distanceTo(jogador) > 1.2F
                 && ArmarioBlock.escondido(jogador)) {
             return false;
         }

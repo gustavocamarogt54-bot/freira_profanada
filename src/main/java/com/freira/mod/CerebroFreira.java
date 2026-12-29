@@ -105,6 +105,13 @@ public class CerebroFreira {
         relogio = Ajustes.TEMPO_INVESTIGACAO.get() * 20;
     }
 
+    // o jogador se escondeu: procura em volta de onde ela esta
+    public void despistar() {
+        ultimaPosicao = freira.blockPosition();
+        estado = Estado.PROCURANDO;
+        relogio = 100;
+    }
+
     public void esquecer() {
         estado = Estado.DORMENTE;
         ultimaPosicao = null;
