@@ -99,6 +99,21 @@ public class FreiraMod {
             ITENS.register("irma_spawn_egg", () -> new ForgeSpawnEggItem(
                     IRMA, 0x1A1820, 0xC4BEB2, new Item.Properties()));
 
+    public static final RegistryObject<EntityType<FreiraEntity>> ESTATUA =
+            ENTIDADES.register("estatua", () -> EntityType.Builder
+                    .<FreiraEntity>of(EstatuaEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.85F)
+                    .clientTrackingRange(8)
+                    .build("estatua"));
+    public static final RegistryObject<Item> OVO_ESTATUA =
+            ITENS.register("estatua_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ESTATUA, 0x8A8A86, 0x3C3C3A, new Item.Properties()));
+    public static final RegistryObject<Block> ARMARIO =
+            BLOCOS.register("armario", () -> new ArmarioBlock(
+                    BlockBehaviour.Properties.copy(Blocks.DARK_OAK_PLANKS)));
+    public static final RegistryObject<Item> ARMARIO_ITEM =
+            ITENS.register("armario", () -> new BlockItem(ARMARIO.get(), new Item.Properties()));
+
     public FreiraMod() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Ajustes.SPEC);
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -117,6 +132,7 @@ public class FreiraMod {
         event.put(FREIRA.get(), FreiraEntity.criarAtributos().build());
         event.put(IRMA.get(), FreiraEntity.criarAtributos().build());
         event.put(MADRE.get(), FreiraEntity.criarAtributos().build());
+        event.put(ESTATUA.get(), FreiraEntity.criarAtributos().build());
     }
 
     private void nascimento(SpawnPlacementRegisterEvent event) {
@@ -130,6 +146,7 @@ public class FreiraMod {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(OVO.get());
             event.accept(OVO_IRMA.get());
+            event.accept(OVO_ESTATUA.get());
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(CRUCIFIXO.get());
@@ -143,6 +160,7 @@ public class FreiraMod {
             event.accept(TERCO.get());
             event.accept(CAIXA_MUSICA.get());
             event.accept(CHAVES.get());
+            event.accept(ARMARIO_ITEM.get());
         }
     }
 }

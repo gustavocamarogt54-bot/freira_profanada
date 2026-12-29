@@ -22,7 +22,8 @@ public class ConfissaoItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack item, Player jogador,
                                                   LivingEntity alvo, InteractionHand mao) {
-        if (!(alvo instanceof FreiraEntity freira) || !freira.isAlive() || freira instanceof IrmaEntity) {
+        if (!(alvo instanceof FreiraEntity freira) || !freira.isAlive() || freira instanceof IrmaEntity
+                || freira instanceof EstatuaEntity) {
             return InteractionResult.PASS;
         }
         if (freira.level() instanceof ServerLevel mundo) {

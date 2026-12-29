@@ -23,7 +23,8 @@ public class Convento {
     private static final int TAMANHO = 17;
     private static final int[][] LADOS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-    public static void construir(WorldGenLevel mundo, BlockPos capela, RandomSource sorte) {
+    public static void construir(WorldGenLevel mundo, BlockPos capela, RandomSource sorte,
+                                 int quantasIrmas, boolean comPaginas) {
         // canto do labirinto; a escada fica na celula (15, 5)
         BlockPos canto = capela.offset(-14, -10, -8);
         int[][] distancia = new int[TAMANHO][TAMANHO];
@@ -65,7 +66,7 @@ public class Convento {
                 new ItemStack(FreiraMod.PAGINA_2.get()),
                 new ItemStack(FreiraMod.PAGINA_3.get())
         };
-        for (int i = 0; i < paginas.length; i++) {
+        for (int i = 0; comPaginas && i < paginas.length; i++) {
             // se faltarem becos, usa outra celula do labirinto
             int[] c = i < becos.size() ? becos.get(i) : new int[]{1 + i * 4, 1};
             BlockPos pos = canto.offset(c[0], 1, c[1]);
@@ -81,9 +82,10 @@ public class Convento {
             }
         }
 
-        // tres irmas possuidas rezando no labirinto
+        // irmas possuidas rezando no labirinto (de 0 a 3)
         int[][] celulas = {{1, 13}, {7, 7}, {3, 3}};
-        for (int[] c : celulas) {
+        for (int n = 0; n < quantasIrmas && n < celulas.length; n++) {
+            int[] c = celulas[n];
             FreiraEntity irma = FreiraMod.IRMA.get().create(mundo.getLevel());
             if (irma != null) {
                 BlockPos pos = canto.offset(c[0], 1, c[1]);

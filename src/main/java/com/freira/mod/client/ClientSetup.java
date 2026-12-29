@@ -24,5 +24,6 @@ public class ClientSetup {
         event.registerEntityRenderer(FreiraMod.FREIRA.get(), FreiraRenderer::new);
         event.registerEntityRenderer(FreiraMod.IRMA.get(), FreiraRenderer::new);
         event.registerEntityRenderer(FreiraMod.MADRE.get(), FreiraRenderer::new);
+        event.registerEntityRenderer(FreiraMod.ESTATUA.get(), FreiraRenderer::new);
     }
 }

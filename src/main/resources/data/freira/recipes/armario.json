@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["PP", "PP", "PP"], "key": {"P": {"item": "minecraft:dark_oak_planks"}}, "result": {"item": "freira:armario"}}

@@ -38,6 +38,8 @@ public class Mundo {
         BlockPos capela;
         boolean liberta; // final verdadeiro ja aconteceu
         boolean rota;    // estruturas ja construidas
+        boolean noite;   // Noite da Profanacao em andamento
+        long ultimaNoite;
         BlockPos casa;
         BlockPos sino;
 
@@ -45,6 +47,8 @@ public class Mundo {
             Dados dados = new Dados();
             dados.liberta = tag.getBoolean("liberta");
             dados.rota = tag.getBoolean("rota");
+            dados.noite = tag.getBoolean("noite");
+            dados.ultimaNoite = tag.getLong("ultimaNoite");
             if (tag.contains("casa")) {
                 dados.casa = BlockPos.of(tag.getLong("casa"));
                 dados.sino = BlockPos.of(tag.getLong("sino"));
@@ -59,6 +63,8 @@ public class Mundo {
         public CompoundTag save(CompoundTag tag) {
             tag.putBoolean("liberta", liberta);
             tag.putBoolean("rota", rota);
+            tag.putBoolean("noite", noite);
+            tag.putLong("ultimaNoite", ultimaNoite);
             if (casa != null) {
                 tag.putLong("casa", casa.asLong());
                 tag.putLong("sino", sino.asLong());
@@ -218,6 +224,11 @@ public class Mundo {
         if (Ajustes.TENSAO_CRESCENTE.get()) {
             intervalo *= 1.5 - 0.2 * fase; // fica mais frequente com o progresso
         }
+        boolean profanacao = dados(jogador.server).noite;
+        if (profanacao) {
+            intervalo = Math.min(intervalo, 900); // ela vem o tempo todo
+            fase = 4;
+        }
         long agora = mundo.getGameTime();
         CompoundTag dados = jogador.getPersistentData();
         long proxima = dados.getLong("freira_proxima");
@@ -230,7 +241,7 @@ public class Mundo {
         }
         boolean jaExiste = !mundo.getEntitiesOfClass(FreiraEntity.class,
                 new AABB(jogador.blockPosition()).inflate(64.0),
-                f -> !(f instanceof IrmaEntity)).isEmpty();
+                f -> !(f instanceof IrmaEntity) && !(f instanceof EstatuaEntity)).isEmpty();
         // de dia ela aparece bem menos
         if (!jaExiste && (!mundo.isDay() || sorte.nextInt(3) == 0) && aparecer(mundo, jogador, fase)) {
             dados.putLong("freira_proxima", agora + (long) (intervalo * (0.5 + sorte.nextDouble())));

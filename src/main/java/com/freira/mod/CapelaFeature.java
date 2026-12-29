@@ -54,11 +54,20 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        construir(mundo, base, sorte);
+        // capelas espalhadas variam: metade sem irmas, poucas com as paginas
+        int irmas = sorte.nextBoolean() ? 0 : 1 + sorte.nextInt(3);
+        boolean paginas = sorte.nextInt(4) == 0;
+        construir(mundo, base, sorte, irmas, paginas);
         return true;
     }
 
+    // a capela do mapa: sempre completa
     public void construir(WorldGenLevel mundo, BlockPos base, RandomSource sorte) {
+        construir(mundo, base, sorte, 3, true);
+    }
+
+    private void construir(WorldGenLevel mundo, BlockPos base, RandomSource sorte,
+                           int irmas, boolean paginas) {
         for (int x = -3; x <= 3; x++) {
             for (int z = -5; z <= 5; z++) {
                 // alicerce e piso
@@ -110,22 +119,21 @@ public class CapelaFeature extends Feature<NoneFeatureConfiguration> {
         colocar(mundo, base.offset(-2, 4, -4), Blocks.COBWEB.defaultBlockState());
         colocar(mundo, base.offset(2, 4, 4), Blocks.COBWEB.defaultBlockState());
 
-        // baú com o diário e o crucifixo
+        // esconderijo
+        colocar(mundo, base.offset(2, 0, 2), FreiraMod.ARMARIO.get().defaultBlockState());
+        colocar(mundo, base.offset(2, 1, 2), FreiraMod.ARMARIO.get().defaultBlockState());
+
+        // baú só com o diário
         BlockPos posBau = base.offset(-2, 0, 2);
         colocar(mundo, posBau, Blocks.CHEST.defaultBlockState()
                 .setValue(ChestBlock.FACING, Direction.EAST));
         if (mundo.getBlockEntity(posBau) instanceof ChestBlockEntity bau) {
             bau.setItem(12, diario());
-            bau.setItem(14, new ItemStack(FreiraMod.CRUCIFIXO.get()));
         }
 
         colocar(mundo, base, FreiraMod.ALTAR.get().defaultBlockState());
-        if (mundo.getBlockEntity(posBau) instanceof ChestBlockEntity bau) {
-            bau.setItem(10, new ItemStack(Items.CANDLE, 4));
-            bau.setItem(16, new ItemStack(Items.FLINT_AND_STEEL));
-        }
 
-        Convento.construir(mundo, base, sorte);
+        Convento.construir(mundo, base, sorte, irmas, paginas);
     }
 
     private ItemStack diario() {

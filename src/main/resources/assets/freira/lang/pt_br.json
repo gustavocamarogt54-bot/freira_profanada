@@ -54,5 +54,13 @@
  "freira.terco.perto": "§cAs contas tremem na sua mão...",
  "freira.terco.longe": "§7As contas estalam.",
  "freira.casa": "§7Procure a casa do padre: X %s  Z %s",
- "freira.sino.chamou": "§cVocê não devia ter tocado o sino."
+ "freira.sino.chamou": "§cVocê não devia ter tocado o sino.",
+ "block.freira.armario": "Armário Velho",
+ "entity.freira.estatua": "Estátua",
+ "item.freira.estatua_spawn_egg": "Ovo de Estátua",
+ "freira.armario": "§7Agache encostado no armário para se esconder.",
+ "freira.noite.titulo": "§4Noite da Profanação",
+ "freira.noite.subtitulo": "Ninguém dorme hoje",
+ "freira.noite.fim": "§7O dia nasceu. Ela se recolheu.",
+ "freira.noite.cama": "Você não consegue dormir. Ela está acordada."
 }

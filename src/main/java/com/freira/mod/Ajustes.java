@@ -25,6 +25,9 @@ public class Ajustes {
     public static final ForgeConfigSpec.IntValue MEMORIA_SEGUNDOS;
     public static final ForgeConfigSpec.IntValue TEMPO_INVESTIGACAO;
 
+    public static final ForgeConfigSpec.BooleanValue PORTAS_BATEM;
+    public static final ForgeConfigSpec.IntValue CHANCE_NOITE;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         DANO = b.comment("Dano do ataque (2 = um coracao)").defineInRange("dano", 8.0, 1.0, 100.0);
@@ -42,6 +45,8 @@ public class Ajustes {
         DISTANCIA_AUDICAO = b.comment("Alcance da audicao, em blocos").defineInRange("distanciaAudicao", 20, 0, 64);
         MEMORIA_SEGUNDOS = b.comment("Por quanto tempo ela lembra onde te viu").defineInRange("memoriaSegundos", 30, 5, 300);
         TEMPO_INVESTIGACAO = b.comment("Segundos investigando e procurando").defineInRange("tempoInvestigacao", 15, 5, 120);
+        PORTAS_BATEM = b.comment("Portas de madeira batem sozinhas?").define("portasBatem", true);
+        CHANCE_NOITE = b.comment("Chance da Noite da Profanacao a cada noite, em %").defineInRange("chanceNoite", 20, 0, 100);
         SPEC = b.build();
     }
 }

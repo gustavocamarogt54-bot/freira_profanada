@@ -12,6 +12,9 @@ public class FreiraRenderer extends HumanoidMobRenderer<FreiraEntity, HumanoidMo
     private static final ResourceLocation TEXTURA =
             new ResourceLocation(FreiraMod.MODID, "textures/entity/freira.png");
 
+    private static final ResourceLocation PEDRA =
+            new ResourceLocation(FreiraMod.MODID, "textures/entity/estatua.png");
+
     public FreiraRenderer(EntityRendererProvider.Context contexto) {
         super(contexto, new FreiraModel(contexto.bakeLayer(FreiraModel.CAMADA)), 0.5F);
         addLayer(new OlhosLayer(this));
@@ -26,6 +29,6 @@ public class FreiraRenderer extends HumanoidMobRenderer<FreiraEntity, HumanoidMo
 
     @Override
     public ResourceLocation getTextureLocation(FreiraEntity freira) {
-        return TEXTURA;
+        return freira instanceof com.freira.mod.EstatuaEntity ? PEDRA : TEXTURA;
     }
 }

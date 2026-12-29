@@ -48,6 +48,14 @@ public class Rota {
         arvore(mundo, arvore);
         convento(mundo, convento, sorte);
         casaDoPadre(mundo, casa, vila, torre, cemiterio, convento);
+        esconderijo(mundo, casa.offset(-2, 0, -1));
+        esconderijo(mundo, convento.offset(-6, 0, -8));
+        esconderijo(mundo, convento.offset(6, 0, -8));
+        esconderijo(mundo, convento.offset(-3, -8, -14));
+        estatua(mundo, cemiterio.offset(-6, 0, 3));
+        estatua(mundo, cemiterio.offset(6, 0, 3));
+        estatua(mundo, convento.offset(0, 0, 8));
+        estatua(mundo, convento.offset(3, -8, -13));
         return new BlockPos[]{casa, sino};
     }
 
@@ -179,6 +187,7 @@ public class Rota {
             por(m, b.offset(-1, 2, -1), Blocks.COBWEB.defaultBlockState());
             ItemStack extra = i == 3 ? new ItemStack(FreiraMod.CAIXA_MUSICA.get())
                     : new ItemStack(Items.TORCH, 3 + sorte.nextInt(5));
+            esconderijo(m, b.offset(-1, 0, -1));
             bau(m, b.offset(1, 0, -1), Direction.SOUTH,
                     livro("Bilhete", "Morador", bilhetes[i]), extra);
         }
@@ -397,6 +406,20 @@ public class Rota {
     }
 
     // ---------- pecas ----------
+
+    private static void esconderijo(ServerLevel m, BlockPos pos) {
+        por(m, pos, FreiraMod.ARMARIO.get().defaultBlockState());
+        por(m, pos.above(), FreiraMod.ARMARIO.get().defaultBlockState());
+    }
+
+    private static void estatua(ServerLevel m, BlockPos pos) {
+        FreiraEntity estatua = FreiraMod.ESTATUA.get().create(m);
+        if (estatua != null) {
+            estatua.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180.0F, 0.0F);
+            estatua.setPersistenceRequired();
+            m.addFreshEntity(estatua);
+        }
+    }
 
     private static void paredes(ServerLevel m, BlockPos c, int rx, int rz, int altura,
                                 BlockState parede, BlockState quina) {

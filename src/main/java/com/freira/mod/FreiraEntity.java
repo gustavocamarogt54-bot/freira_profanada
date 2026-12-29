@@ -132,7 +132,8 @@ public class FreiraEntity extends Monster {
                 voltarARezar(); // perdeu de vista: o cerebro continua a cacada
             } else if (ehPrincipal() && getHealth() <= getMaxHealth() * 0.25F) {
                 cerebro.talvezRecuar(alvo);
-            } else if (esperaSumir == 0 && distanceTo(alvo) > 10.0 && !estaOlhando(alvo)) {
+            } else if (esperaSumir == 0 && distanceTo(alvo) > 10.0 && !estaOlhando(alvo)
+                    && !ArmarioBlock.escondido(alvo)) {
                 aparecerAtras(alvo);
             }
             return;
@@ -150,7 +151,7 @@ public class FreiraEntity extends Monster {
         if (!olhando && tempoSendoOlhada > 5 && esperaSumir == 0 && random.nextBoolean()) {
             aparecerAtras(jogador);
         }
-        tempoSendoOlhada = olhando ? tempoSendoOlhada + 1 : 0;
+        tempoSendoOlhada = olhando && !ArmarioBlock.escondido(jogador) ? tempoSendoOlhada + 1 : 0;
 
         boolean perto = distanceTo(jogador) < DISTANCIA_DESPERTAR && hasLineOfSight(jogador);
         if (perto || tempoSendoOlhada >= TICKS_OLHANDO) {
@@ -329,7 +330,8 @@ public class FreiraEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(Entity alvo) {
-        if (atordoada > 0 || distraida > 0) {
+        if (atordoada > 0 || distraida > 0
+                || (alvo instanceof Player p && distanceTo(p) > 1.2F && ArmarioBlock.escondido(p))) {
             return false;
         }
         boolean acertou = super.doHurtTarget(alvo);
@@ -338,6 +340,16 @@ public class FreiraEntity extends Monster {
             Rede.susto(jogador);
         }
         return acertou;
+    }
+
+    // escondido no armario ela nao enxerga, a nao ser colada no jogador
+    @Override
+    public boolean hasLineOfSight(Entity alvo) {
+        if (alvo instanceof Player jogador && distanceTo(jogador) > 2.5F
+                && ArmarioBlock.escondido(jogador)) {
+            return false;
+        }
+        return super.hasLineOfSight(alvo);
     }
 
     private boolean estaOlhando(Player jogador) {

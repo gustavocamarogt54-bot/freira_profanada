@@ -54,5 +54,13 @@
  "freira.terco.perto": "§cThe beads tremble in your hand...",
  "freira.terco.longe": "§7The beads click.",
  "freira.casa": "§7Find the priest's house: X %s  Z %s",
- "freira.sino.chamou": "§cYou should not have rung the bell."
+ "freira.sino.chamou": "§cYou should not have rung the bell.",
+ "block.freira.armario": "Old Wardrobe",
+ "entity.freira.estatua": "Statue",
+ "item.freira.estatua_spawn_egg": "Statue Spawn Egg",
+ "freira.armario": "§7Crouch against the wardrobe to hide.",
+ "freira.noite.titulo": "§4Night of Profanation",
+ "freira.noite.subtitulo": "No one sleeps tonight",
+ "freira.noite.fim": "§7Day has broken. She has withdrawn.",
+ "freira.noite.cama": "You cannot sleep. She is awake."
 }
